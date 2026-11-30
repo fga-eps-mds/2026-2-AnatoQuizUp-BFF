@@ -66,6 +66,9 @@ const envSchema = z.object({
     ),
   // Timeout das chamadas aos servicos internos (ms).
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
+  // Timeout so das rotas que exportam PDF (Quiz-Service renderiza com Chrome
+  // headless, bem mais lento que uma chamada comum; nao usa REQUEST_TIMEOUT_MS).
+  PDF_PROXY_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
   // Protecao da API: limite por IP e janela em milissegundos.
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(1200),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().max(86400000).default(60000),
