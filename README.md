@@ -151,7 +151,6 @@ Qualquer outro path de autenticação exige `Authorization: Bearer <accessToken>
 │   │   ├── admin.routes.ts          # exige JWT, repassa Backend
 │   │   ├── auth.routes.ts           # rotas públicas + autenticadas, repassa Backend
 │   │   ├── exemplos.routes.ts       # exige JWT, repassa Backend
-│   │   ├── ia.routes.ts             # exige JWT, repassa AI (ou 503 placeholder)
 │   │   ├── questoes.routes.ts       # exige JWT, repassa Quiz-Service
 │   │   ├── turmas.routes.ts         # exige JWT, repassa Quiz-Service
 │   │   ├── usuarios.routes.ts       # exige JWT, repassa Backend

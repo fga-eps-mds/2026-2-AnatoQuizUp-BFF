@@ -9,10 +9,6 @@ jest.mock("@/shared/clients/quiz.client", () => ({
   quizClient: { request: jest.fn() },
 }));
 
-jest.mock("@/shared/clients/gemini.client", () => ({
-  geminiClient: null,
-}));
-
 import { aplicacao } from "@/config/app";
 import { backendClient } from "@/shared/clients/backend.client";
 import { quizClient } from "@/shared/clients/quiz.client";
@@ -43,6 +39,21 @@ describe("rota desconhecida", () => {
     const resposta = await request(aplicacao).get("/nao-existe");
     expect(resposta.status).toBe(404);
     expect(resposta.body.erro.codigo).toBe("NAO_ENCONTRADO");
+  });
+
+  it("GET /ia/dica e POST /ia/perguntar nao existem mais (404)", async () => {
+    const dica = await request(aplicacao)
+      .get("/api/v1/ia/dica")
+      .set("Authorization", `Bearer ${tokenValido()}`);
+    expect(dica.status).toBe(404);
+    expect(dica.body.erro.codigo).toBe("NAO_ENCONTRADO");
+
+    const perguntar = await request(aplicacao)
+      .post("/api/v1/ia/perguntar")
+      .set("Authorization", `Bearer ${tokenValido()}`)
+      .send({ pergunta: "Por que o femur e o maior osso?" });
+    expect(perguntar.status).toBe(404);
+    expect(perguntar.body.erro.codigo).toBe("NAO_ENCONTRADO");
   });
 });
 
@@ -467,34 +478,6 @@ describe("/api/v1/quiz/progressao - inatividade e elo (US #89)", () => {
 
     expect(resposta.status).toBe(403);
     expect(resposta.body).toEqual(erro);
-  });
-});
-
-describe("/api/v1/ia - placeholder", () => {
-  it("retorna 503 IA_INDISPONIVEL", async () => {
-    const resposta = await request(aplicacao)
-      .get("/api/v1/ia/qualquer-coisa")
-      .set("Authorization", `Bearer ${tokenValido()}`);
-    expect(resposta.status).toBe(503);
-    expect(resposta.body.erro.codigo).toBe("IA_INDISPONIVEL");
-  });
-
-  it("POST /ia/perguntar retorna 503 IA_INDISPONIVEL sem GEMINI_API_KEY configurada", async () => {
-    const resposta = await request(aplicacao)
-      .post("/api/v1/ia/perguntar")
-      .set("Authorization", `Bearer ${tokenValido()}`)
-      .send({ pergunta: "Por que o femur e o maior osso?" });
-    expect(resposta.status).toBe(503);
-    expect(resposta.body.erro.codigo).toBe("IA_INDISPONIVEL");
-  });
-
-  it("POST /ia/perguntar retorna 400 para pergunta vazia", async () => {
-    const resposta = await request(aplicacao)
-      .post("/api/v1/ia/perguntar")
-      .set("Authorization", `Bearer ${tokenValido()}`)
-      .send({ pergunta: "" });
-    expect(resposta.status).toBe(400);
-    expect(resposta.body.erro.codigo).toBe("REQUISICAO_INVALIDA");
   });
 });
 

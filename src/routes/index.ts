@@ -4,7 +4,6 @@ import { env } from "@/config/env";
 import { adminRouter } from "@/routes/admin.routes";
 import { authRouter } from "@/routes/auth.routes";
 import { exemplosRouter } from "@/routes/exemplos.routes";
-import { iaRouter } from "@/routes/ia.routes";
 import { questoesRouter } from "@/routes/questoes.routes";
 import { turmasRouter } from "@/routes/turmas.routes";
 import { usuariosRouter } from "@/routes/usuarios.routes";
@@ -59,8 +58,6 @@ apiRouter.use("/autenticacao", authRouter);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/exemplos", exemplosRouter);
 apiRouter.use("/questoes", questoesRouter);
-// Precisa vir antes de "/ia": o catch-all de iaRouter intercepta qualquer sub-rota
-// nao mapeada em /ia/*, inclusive /ia/osce/*, se montado primeiro.
 // Simulacao OSCE mora no ChatbotOSCE (DA-07); o BFF so repassa a chamada. O
 // ChatbotOSCE monta as rotas em /osce (sem o prefixo /api/v1/ia que o BFF usa).
 if (env.CHATBOT_OSCE_URL) {
@@ -74,7 +71,6 @@ if (env.CHATBOT_OSCE_URL) {
 } else {
   apiRouter.use("/ia/osce", middlewareAutenticacao, responderOsceIndisponivel);
 }
-apiRouter.use("/ia", iaRouter);
 apiRouter.use("/turmas", turmasRouter);
 apiRouter.use("/usuarios", usuariosRouter);
 apiRouter.use("/quiz", middlewareAutenticacao, criarProxyHandler(quizClient));
