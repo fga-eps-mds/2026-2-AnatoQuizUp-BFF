@@ -13,6 +13,9 @@ const HEADERS_DE_RESPOSTA_PERMITIDOS = ["content-type", "cache-control", "etag",
 type OpcoesProxy = {
   // Permite reescrever a URL de destino quando a rota do BFF nao bate 1:1 com a do servico.
   montarUrl?: (request: Request) => string;
+  // Sobrescreve o timeout padrao do client (ms) so para este handler, ex.: rotas de
+  // exportar PDF, que demoram bem mais que uma chamada comum ao servico.
+  timeoutMs?: number;
 };
 
 /**
@@ -54,6 +57,7 @@ export function criarProxyHandler(client: AxiosInstance, opcoes: OpcoesProxy = {
         url: opcoes.montarUrl?.(request) ?? request.originalUrl,
         data: request.body,
         headers,
+        timeout: opcoes.timeoutMs,
         // Nunca lanca por status HTTP: 4xx/5xx do servico sao repassados como vieram,
         // sem o BFF transformar em erro proprio.
         validateStatus: () => true,

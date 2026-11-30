@@ -74,6 +74,54 @@ describe("proxy.middleware - criarProxyHandler", () => {
     expect(response.send).toHaveBeenCalledWith({ ok: true });
     expect(next).not.toHaveBeenCalled();
   });
+
+  it("repassa timeoutMs ao client, sobrescrevendo o timeout padrao so nesta chamada", async () => {
+    const client = {
+      request: jest.fn().mockResolvedValue({ status: 200, data: { pdf: true }, headers: {} }),
+    };
+    const response = {
+      status: jest.fn().mockReturnThis(),
+      send: jest.fn(),
+      setHeader: jest.fn(),
+    };
+
+    await criarProxyHandler(client as never, { timeoutMs: 120000 })(
+      {
+        method: "GET",
+        originalUrl: "/api/v1/lista/123/pdf",
+        headers: {},
+        body: {},
+      } as never,
+      response as never,
+      jest.fn(),
+    );
+
+    expect(client.request).toHaveBeenCalledWith(expect.objectContaining({ timeout: 120000 }));
+  });
+
+  it("sem timeoutMs, nao sobrescreve o timeout padrao do client", async () => {
+    const client = {
+      request: jest.fn().mockResolvedValue({ status: 200, data: {}, headers: {} }),
+    };
+    const response = {
+      status: jest.fn().mockReturnThis(),
+      send: jest.fn(),
+      setHeader: jest.fn(),
+    };
+
+    await criarProxyHandler(client as never)(
+      {
+        method: "GET",
+        originalUrl: "/api/v1/questoes",
+        headers: {},
+        body: {},
+      } as never,
+      response as never,
+      jest.fn(),
+    );
+
+    expect(client.request).toHaveBeenCalledWith(expect.objectContaining({ timeout: undefined }));
+  });
 });
 
 describe("ErroAplicacao", () => {

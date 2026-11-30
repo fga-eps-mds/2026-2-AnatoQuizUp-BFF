@@ -1,7 +1,7 @@
 // Montagem da aplicacao Express: registra middlewares globais, o health check, o
 // roteador da API e, por ultimo, o 404 e o tratador central de erros.
 import cors from "cors";
-import express from "express";
+import express, { type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 
@@ -37,16 +37,22 @@ aplicacao.use("/api/v1", rateLimit({
 }));
 aplicacao.use(express.json({ limit: "1mb" }));
 
-// Endpoint de health check usado por monitoramento/infra para saber se o BFF esta no ar.
-aplicacao.get("/health", (_request, response) => {
-  return response.status(200).json({
+// Handler comum de /health e /ready: o BFF nao tem estado proprio (nem banco), fica
+// pronto no mesmo instante em que sobe, entao "vivo" e "pronto" sao a mesma checagem.
+const responderStatusOk = (_request: Request, response: Response) =>
+  response.status(200).json({
     mensagem: MENSAGENS.bffEmExecucao,
     dados: {
       status: "ok",
       timestamp: new Date().toISOString(),
     },
   });
-});
+
+// Usado por monitoramento/infra para saber se o BFF esta no ar.
+aplicacao.get("/health", responderStatusOk);
+// Usado pelo healthcheck do compose/orquestrador (GET /ready) para liberar
+// trafego aos demais servicos so quando o container estiver pronto.
+aplicacao.get("/ready", responderStatusOk);
 
 // Todas as rotas da API ficam sob o prefixo /api/v1.
 aplicacao.use("/api/v1", apiRouter);

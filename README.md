@@ -105,6 +105,7 @@ make clean       # apaga dist/ e coverage/
 | Prefixo público | Destino |
 |---|---|
 | `GET /health` | próprio BFF |
+| `GET /ready` | próprio BFF — sem auth/rate limit; usado pelo healthcheck do compose/orquestrador |
 | `/api/v1/autenticacao/*` | Backend/Auth `/api/v1/autenticacao/*` |
 | `/api/v1/admin/usuarios*` | Backend/Auth `/api/v1/admin/usuarios*` (autenticado) |
 | `/api/v1/usuarios/*` | Backend/Auth `/api/v1/usuarios/*` (autenticado) |
@@ -192,6 +193,8 @@ Qualquer outro path de autenticação exige `Authorization: Bearer <accessToken>
 | `JWT_SECRET_KEY` | sim | — | Mesmo segredo do Backend (validação local de access token) |
 | `CORS_ORIGINS` | sim | — | Lista CSV de origens autorizadas |
 | `REQUEST_TIMEOUT_MS` | não | `15000` | Timeout das chamadas downstream |
+| `PDF_PROXY_TIMEOUT_MS` | não | `120000` | Timeout só das rotas que exportam PDF (`GET /lista/:id/pdf`, `GET /listasAluno/:listaTurmaId/pdf`) — o Quiz-Service renderiza com Chrome headless |
+| `TRUST_PROXY_HOPS` | não | `0` | Nº de proxies confiáveis na frente do BFF (`app.set('trust proxy', n)`); manter `0` até confirmar a topologia da hospedagem |
 
 ## Troubleshooting
 

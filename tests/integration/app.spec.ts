@@ -38,6 +38,14 @@ describe("GET /health", () => {
   });
 });
 
+describe("GET /ready", () => {
+  it("retorna 200 com status ok, sem exigir autenticacao", async () => {
+    const resposta = await request(aplicacao).get("/ready");
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.dados.status).toBe("ok");
+  });
+});
+
 describe("rota desconhecida", () => {
   it("retorna 404 padronizado", async () => {
     const resposta = await request(aplicacao).get("/nao-existe");
