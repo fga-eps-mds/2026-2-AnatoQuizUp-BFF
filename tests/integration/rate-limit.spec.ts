@@ -29,9 +29,11 @@ describe("limite de requisicoes da API", () => {
       .set("X-Forwarded-For", "203.0.113.42")
       .expect(429);
 
-    // A cota e compartilhada entre rotas da API, sem limitar o health check.
+    // A cota e compartilhada entre rotas da API, sem limitar health check nem readiness.
     await request(aplicacao).get("/api/v1/questoes").expect(429);
     await request(aplicacao).get("/health").expect(200);
     await request(aplicacao).get("/health").expect(200);
+    await request(aplicacao).get("/ready").expect(200);
+    await request(aplicacao).get("/ready").expect(200);
   });
 });

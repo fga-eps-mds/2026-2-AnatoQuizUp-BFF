@@ -2,6 +2,7 @@ import request from 'supertest';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { listasRouter } from '../../src/routes/lista.routes';
+import { env } from '@/config/env';
 import { middlewareAutenticacao } from '@/shared/middlewares/autenticacao.middleware';
 import { criarProxyHandler } from '@/shared/middlewares/proxy.middleware';
 import { quizClient } from '@/shared/clients/quiz.client';
@@ -36,6 +37,12 @@ describe('Listas Router (BFF Proxy)', () => {
 
   it('deve inicializar o proxy handler injetando o quizClient', () => {
     expect(criarProxyHandler).toHaveBeenCalledWith(quizClient);
+  });
+
+  it('inicializa a rota de exportar PDF com timeoutMs = PDF_PROXY_TIMEOUT_MS', () => {
+    expect(criarProxyHandler).toHaveBeenCalledWith(quizClient, {
+      timeoutMs: env.PDF_PROXY_TIMEOUT_MS,
+    });
   });
 
   it('deve interceptar requisições GET, validar autenticação e repassar ao proxy', async () => {
